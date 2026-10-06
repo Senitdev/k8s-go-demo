@@ -1,0 +1,38 @@
+apiVersion : apps/v1
+kind: Deployment
+metadata :
+  name: go-api
+  namespace: dev
+spec:
+  replicas : 3
+  selector :
+    matchLabels :
+       app: go-api
+  template:
+    metadata:
+       labels: 
+        app: go-api
+    spec:
+      containers:
+      - name : go-api-container
+        image: k8s-go-demo:1.2
+        imagePullPolicy: Never
+        ports:
+        - containerPort : 8081 
+        envFrom:
+           - configMapRef:
+               name : go-api-config
+           - secretRef:
+                name : go-api-secret
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8081
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path:  /ready
+            port: 8081
+          initialDelaySeconds: 5
+          periodSeconds: 5
