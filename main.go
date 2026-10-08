@@ -2,8 +2,11 @@ package main
 
 import (
 	"fmt"
+	"log/slog"
 	"net/http"
 	"os"
+	"sync"
+	"time"
 )
 
 func main() {
@@ -12,7 +15,10 @@ func main() {
 	port := os.Getenv("PORT")
 	version := os.Getenv("APP_VERSION")
 	auteur := os.Getenv("APP_AUTHOR")
-
+	// Initialise un logger JSON qui écrit sur la sortie standard
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	slog.SetDefault(logger)
+	slog.Info("Application demarré")
 	if port == "" {
 		port = "8081"
 	}
@@ -29,12 +35,24 @@ func main() {
 	})
 	http.HandleFunc("/check", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
-		fmt.Fprintln(w, "ERROR")
-		//fmt.Fprintf(w, "READY")
+		fmt.Fprintln(w, "ERROR d'endpoint")
+		slog.Error("Erreur de connexion", "composant", "Base de donnees", "Erreur", "Connexion refusee")
+	})
+	http.HandleFunc("/cpu", func(w http.ResponseWriter, r *http.Request) {
+		total := 0
+		for i := 0; i < 5000000; i++ {
+			total += i * i
+		}
+		fmt.Fprintln(w, total)
 	})
 	fmt.Printf("%s  running on %s:\n", appName, port)
 	err := http.ListenAndServe(":8081", nil)
 	if err != nil {
 		panic(err)
 	}
+}
+func worker(id int, ch chan string, wg *sync.WaitGroup) {
+	defer wg.Done()
+	time.Sleep(30 * time.Second)
+	ch <- fmt.Sprintf("%d est deja traite :", id)
 }
