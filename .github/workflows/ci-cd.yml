@@ -47,10 +47,10 @@ docker:
         username: ${{ secrets.DOCKER_USERNAME }}
         password: ${{ secrets.DOCKER_TOKEN }}
     - name: Build and push image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: |
+      uses: docker/build-push-action@v6
+      with:
+        context: .
+        push: true
+        tags: |
             devgalsen/k8s-go-demo:latest
             devgalsen/k8s-go-demo:${{ github.sha }}
