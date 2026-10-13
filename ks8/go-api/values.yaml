@@ -2,8 +2,8 @@ replicaCount: 3
 
 image:
   repository: k8s-go-demo
-  tag: "1.4"
-  pullPolicy: Never
+  tag: "latest"
+  pullPolicy: IfNotPresent
 
 service:
   type: ClusterIP

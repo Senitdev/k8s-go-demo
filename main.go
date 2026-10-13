@@ -45,6 +45,21 @@ func main() {
 		}
 		fmt.Fprintln(w, total)
 	})
+	http.HandleFunc("/worker", func(w http.ResponseWriter, r *http.Request) {
+		numWorkers := 40
+		ch := make(chan string, numWorkers)
+		var wg sync.WaitGroup
+		wg.Add(numWorkers)
+		for i := 0; i < numWorkers; i++ {
+			go worker(i, ch, &wg)
+		}
+		wg.Wait()
+		close(ch)
+		for msg := range ch {
+			fmt.Fprintln(w, msg)
+		}
+	})
+
 	fmt.Printf("%s  running on %s:\n", appName, port)
 	err := http.ListenAndServe(":8081", nil)
 	if err != nil {
@@ -54,5 +69,5 @@ func main() {
 func worker(id int, ch chan string, wg *sync.WaitGroup) {
 	defer wg.Done()
 	time.Sleep(30 * time.Second)
-	ch <- fmt.Sprintf("%d est deja traite :", id)
+	ch <- fmt.Sprintf("%d est deja traite ", id)
 }
